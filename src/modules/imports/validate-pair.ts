@@ -36,7 +36,9 @@ export function validateImportPair(input: ParsedImportPair): ValidationResult {
   const accountKeys = new Map<string, { externalId: string; label: string }>();
   for (const row of fills) {
     const account = { externalId: row.value.accountId, label: row.value.accountLabel };
-    accountKeys.set(`${account.externalId}\u0000${account.label}`, account);
+    if (account.externalId && account.label) {
+      accountKeys.set(`${account.externalId}\u0000${account.label}`, account);
+    }
   }
   const accounts = [...accountKeys.values()];
   if (accounts.length !== 1) {
