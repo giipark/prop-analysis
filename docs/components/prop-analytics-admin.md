@@ -1,6 +1,6 @@
 # Prop Analytics Admin
 
-Status: Planned
+Status: Current
 
 ## Purpose
 
@@ -80,4 +80,3 @@ The server-paginated record table supports sort, search, filters, Gross/Net disp
 ## Phase 2
 
 Phase 2 may add custom widget type/layout, rolling analysis, account correlation, post-loss behavior, overtrading indicators, anomaly detection, drawdown recovery, consistency, and prop-rule progress. Advanced statistical workloads follow [ADR 0003](../decisions/0003-python-pandas-for-phase-2.md).
-

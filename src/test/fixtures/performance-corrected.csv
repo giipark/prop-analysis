@@ -1,0 +1,2 @@
+symbol,_priceFormat,_priceFormatType,_tickSize,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,duration
+NQU6,-2,0,0.25,fill-1,fill-2,1,28315.75,28337.50,$440.00,08/01/2026 00:04:46,08/01/2026 00:05:29,42sec

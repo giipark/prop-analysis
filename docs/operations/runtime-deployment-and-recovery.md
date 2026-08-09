@@ -1,8 +1,8 @@
 # Runtime, Deployment, and Recovery
 
-Status: Planned
+Status: Current
 
-This document describes the approved operating model. Commands become Current only after the corresponding implementation task passes its tests and clean-clone verification.
+This document describes the current operating model. Exact commands are maintained in [Deployment](deployment.md) and [Backup and Restore](backup-restore.md).
 
 ## Local topology
 
@@ -57,4 +57,3 @@ Application rollback selects the previous known-good image while retaining alrea
 Import audit rows, normalized source rows, and original files require a documented retention period before automated deletion is introduced. Soft inactive rows remain until that policy explicitly allows archival. Deletion must be scoped by resolved object key and database identity, never by broad directory patterns.
 
 Security requirements are canonical in [Security and Privacy](../cross-cutting/security-and-privacy.md).
-

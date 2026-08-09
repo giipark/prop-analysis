@@ -4,7 +4,7 @@ This README is the canonical entry point for project documentation. Product rule
 
 ## Current project state
 
-- **Prop Analytics Admin:** Planned. Design and implementation plan are approved; application implementation has not started.
+- **Prop Analytics Admin:** Current. MVP 구현과 자동화 검증, 배포 하드닝이 완료되었습니다.
 - **Manual CSV ingestion:** Accepted. One Performance/Fills pair represents one account and one complete confirmed date range.
 - **Tradovate Read-Only Probe:** Historical. The experiment is retained as evidence and is not the Admin ingestion path.
 - **Python/Pandas analysis:** Accepted for Phase 2 advanced analysis, not the MVP ingestion or transactional source of truth.
@@ -42,8 +42,8 @@ This README is the canonical entry point for project documentation. Product rule
 
 | Status | Document | Owns |
 | --- | --- | --- |
-| Planned | [Prop Analytics Admin](components/prop-analytics-admin.md) | Web architecture, MVP scope, pages, dashboard, account/history/detail UX, and Phase 2 boundary. |
-| Planned | [Tradovate CSV Import](components/tradovate-csv-import.md) | Private staging, parsing, validation, preview, confirmation, result, and upload UI states. |
+| Current | [Prop Analytics Admin](components/prop-analytics-admin.md) | Web architecture, MVP scope, pages, dashboard, account/history/detail UX, and Phase 2 boundary. |
+| Current | [Tradovate CSV Import](components/tradovate-csv-import.md) | Private staging, parsing, validation, preview, confirmation, result, and upload UI states. |
 | Historical | [Tradovate Read-Only Probe](components/tradovate-readonly-probe.md) | One-shot API-access experiment and deny-by-default network safety. |
 
 ## Cross-cutting
@@ -58,7 +58,9 @@ This README is the canonical entry point for project documentation. Product rule
 
 | Status | Document | Owns |
 | --- | --- | --- |
-| Planned | [Runtime, Deployment, and Recovery](operations/runtime-deployment-and-recovery.md) | Local topology, migrations, bootstrap, storage, deployment, backup, restore, rollback, and retention. |
+| Current | [Runtime, Deployment, and Recovery](operations/runtime-deployment-and-recovery.md) | Runtime architecture and operating policy. |
+| Current | [Deployment](operations/deployment.md) | Image, migration, health, rollback, and production security procedure. |
+| Current | [Backup and Restore](operations/backup-restore.md) | PostgreSQL/object backup, isolated restore, verification, and cutover. |
 
 ## Decisions
 
@@ -83,7 +85,7 @@ This README is the canonical entry point for project documentation. Product rule
 | Historical | [Tradovate Read-Only Probe Plan](planning/2026-08-09-tradovate-readonly-probe.md) | Preserved implementation and safety-audit steps for the historical Probe. |
 | Current | [Documentation Architecture](planning/2026-08-10-documentation-architecture.md) | Approved documentation responsibilities and migration rules. |
 | Current | [Documentation Reorganization Plan](planning/2026-08-10-documentation-reorganization-plan.md) | Executed steps for the current documentation reorganization. |
-| Planned | [Prop Analytics Admin Plan](planning/2026-08-10-prop-analytics-admin.md) | Approved MVP implementation sequence and acceptance gates. |
+| Current | [Prop Analytics Admin Plan](planning/2026-08-10-prop-analytics-admin.md) | Executed MVP implementation sequence and acceptance gates. |
 
 ## Documentation rules
 

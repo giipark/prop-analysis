@@ -1,6 +1,6 @@
 # Tradovate CSV Import
 
-Status: Planned
+Status: Current
 
 ## Responsibility
 
@@ -57,4 +57,3 @@ Shared classifications and correlation rules are defined in [Data Quality and Fi
 ## UI states
 
 The upload page has explicit Empty, Uploading, Validating, Preview accepted, Preview blocked, Confirming, Succeeded, Duplicate, and Failed states. Confirmation is disabled until preview is accepted and is disabled again while a request is in flight.
-

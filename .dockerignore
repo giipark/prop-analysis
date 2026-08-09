@@ -1,0 +1,15 @@
+.git
+.worktrees
+.next
+node_modules
+.env*
+!.env.example
+data
+test-results
+playwright-report
+coverage
+work
+*.log
+*.dump
+*.backup
+docs/planning
