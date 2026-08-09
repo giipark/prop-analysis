@@ -23,6 +23,9 @@ export type AnalyticsRecord = {
   symbol: string;
   direction: "LONG" | "SHORT";
   quantity: string;
+  buyPrice: string;
+  sellPrice: string;
+  sourceTradeDate: string;
   durationMs: number | null;
   grossPnl: string;
   commission: string;

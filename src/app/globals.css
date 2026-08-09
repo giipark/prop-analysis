@@ -411,6 +411,34 @@ td small {
 .status-succeeded { background: rgba(45, 212, 191, 0.16); color: #5eead4; }
 .status-failed { background: rgba(251, 113, 133, 0.16); color: #fda4af; }
 
+.positive { color: #5eead4; }
+.negative { color: #fda4af; }
+
+.record-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.record-controls label:first-of-type {
+  flex: 1 1 18rem;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1rem;
+}
+
+.export-link {
+  align-self: end;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.55rem;
+  text-decoration: none;
+}
+
 .skeleton {
   min-height: 5.5rem;
   animation: pulse 1.3s ease-in-out infinite alternate;
