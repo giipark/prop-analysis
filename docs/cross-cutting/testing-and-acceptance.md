@@ -17,7 +17,7 @@ Status: Current
 ### PostgreSQL integration
 
 - Unique source identities and account mapping
-- INSERT, UPDATE, SKIP, REACTIVATE, and SOFT INACTIVATE outcomes
+- Every outcome defined by [Import Synchronization](../domains/import-synchronization.md)
 - Exact duplicate no-op
 - Out-of-range preservation
 - Transaction rollback on linkage or allocation failure
@@ -55,4 +55,3 @@ The supplied external Performance/Fills pair is parsed without copying it into G
 ## Release gate
 
 Before declaring the Admin MVP complete, unit, integration, route, end-to-end, typecheck, lint, production build, reference verification, and security invariant checks must all exit successfully in the same final verification run.
-

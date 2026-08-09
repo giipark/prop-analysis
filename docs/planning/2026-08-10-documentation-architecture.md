@@ -1,5 +1,9 @@
 # Documentation Architecture
 
+Status: Current
+
+**Documentation index:** [README](../README.md)
+
 ## Goal
 
 Reorganize project documentation around the product and system rather than the tool that produced the documents. Remove the legacy generator-specific hierarchy, split mixed design specifications by responsibility, preserve implementation plans, and make `docs/README.md` the canonical navigation entry point.
