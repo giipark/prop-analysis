@@ -37,6 +37,7 @@ export type PreviewAuditInput = {
 export interface PreviewRepository {
   findFirmByCode(code: string): Promise<FirmRef | null>;
   findAccountsByExternalId(externalId: string): Promise<AccountRef[]>;
+  createAccount(input: { firmId: string; externalId: string; sourceLabel: string }): Promise<AccountRef>;
   saveAudit(input: PreviewAuditInput): Promise<string>;
 }
 
@@ -132,6 +133,21 @@ async function defaultDependencies(): Promise<PreviewDependencies> {
         externalAccountId: propAccounts.externalAccountId,
       }).from(propAccounts).where(eq(propAccounts.externalAccountId, externalId));
     },
+    async createAccount(input) {
+      const [account] = await getDb().insert(propAccounts).values({
+        propFirmId: input.firmId,
+        externalAccountId: input.externalId,
+        sourceLabel: input.sourceLabel,
+      }).onConflictDoUpdate({
+        target: [propAccounts.propFirmId, propAccounts.externalAccountId],
+        set: { sourceLabel: input.sourceLabel, updatedAt: new Date() },
+      }).returning({
+        id: propAccounts.id,
+        propFirmId: propAccounts.propFirmId,
+        externalAccountId: propAccounts.externalAccountId,
+      });
+      return account;
+    },
     async saveAudit(input) {
       return getDb().transaction(async (tx) => {
         const [created] = await tx.insert(imports).values({
@@ -225,6 +241,13 @@ export async function createImportPreview(
         });
       } else {
         propAccountId = existing.find((account) => account.propFirmId === firm.id)?.id ?? null;
+        if (propAccountId === null && validation.accepted) {
+          propAccountId = (await deps.repository.createAccount({
+            firmId: firm.id,
+            externalId: validation.account.externalId,
+            sourceLabel: validation.account.label,
+          })).id;
+        }
       }
     }
 

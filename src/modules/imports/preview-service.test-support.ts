@@ -10,6 +10,7 @@ export async function makePreviewDependencies() {
   const repository: PreviewRepository = {
     findFirmByCode: vi.fn().mockResolvedValue({ id: "firm-apex", code: "APEX" }),
     findAccountsByExternalId: vi.fn().mockResolvedValue([]),
+    createAccount: vi.fn().mockResolvedValue({ id: "account-db-1", propFirmId: "firm-apex", externalAccountId: "account-1" }),
     saveAudit: vi.fn().mockResolvedValue("import-preview-1"),
   };
   return {

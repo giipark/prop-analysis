@@ -2,15 +2,16 @@ import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { serverEnv } from "./env";
+import * as schema from "./schema";
 
 type DatabaseGlobals = {
   propAnalysisPool?: Pool;
-  propAnalysisDb?: NodePgDatabase;
+  propAnalysisDb?: NodePgDatabase<typeof schema>;
 };
 
 const databaseGlobals = globalThis as typeof globalThis & DatabaseGlobals;
 
-export function getDb(): NodePgDatabase {
+export function getDb(): NodePgDatabase<typeof schema> {
   if (!databaseGlobals.propAnalysisPool) {
     databaseGlobals.propAnalysisPool = new Pool({
       connectionString: serverEnv.DATABASE_URL,
@@ -19,7 +20,7 @@ export function getDb(): NodePgDatabase {
   }
 
   if (!databaseGlobals.propAnalysisDb) {
-    databaseGlobals.propAnalysisDb = drizzle(databaseGlobals.propAnalysisPool);
+    databaseGlobals.propAnalysisDb = drizzle(databaseGlobals.propAnalysisPool, { schema });
   }
 
   return databaseGlobals.propAnalysisDb;
