@@ -75,7 +75,8 @@ h1 {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -199,6 +200,224 @@ button {
   padding: 2rem;
 }
 
+.admin-content h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.admin-content h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-content a {
+  color: var(--accent);
+}
+
+.panel,
+.chart-card,
+.kpi-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: rgba(15, 30, 49, 0.72);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.14);
+}
+
+.panel {
+  padding: 1.1rem;
+}
+
+.panel label,
+.portfolio-filter label {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.panel input,
+.panel select,
+.portfolio-filter input,
+.portfolio-filter select {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: rgba(2, 6, 23, 0.72);
+  color: var(--text);
+}
+
+.panel button,
+.portfolio-filter button {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--accent);
+  color: #042f2e;
+  font-weight: 800;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header p:last-child {
+  color: var(--muted);
+}
+
+.dashboard-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.portfolio-filter {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(8rem, 1fr));
+  gap: 0.8rem;
+  align-items: end;
+}
+
+.portfolio-filter select[multiple] {
+  min-height: 5.5rem;
+}
+
+.portfolio-filter fieldset {
+  display: flex;
+  min-width: 0;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+
+.portfolio-filter fieldset label {
+  display: flex;
+  align-items: center;
+}
+
+.filter-presets,
+.filter-presets form,
+.filter-presets ul,
+.filter-presets li {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.filter-presets h2 {
+  width: 100%;
+}
+
+.filter-presets ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.kpi-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+}
+
+.kpi-card span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.kpi-card strong {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.chart-card {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.chart-card.wide {
+  grid-column: 1 / -1;
+}
+
+.chart-frame {
+  height: 18rem;
+  margin-top: 0.8rem;
+}
+
+.empty-state {
+  display: grid;
+  min-height: 12rem;
+  place-items: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+td small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.status-succeeded { background: rgba(45, 212, 191, 0.16); color: #5eead4; }
+.status-failed { background: rgba(251, 113, 133, 0.16); color: #fda4af; }
+
+.skeleton {
+  min-height: 5.5rem;
+  animation: pulse 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes pulse { from { opacity: 0.4; } to { opacity: 0.9; } }
+
 @media (max-width: 48rem) {
   .admin-shell {
     grid-template-columns: 1fr;
@@ -206,5 +425,15 @@ button {
 
   .admin-sidebar {
     min-height: auto;
+  }
+
+  .portfolio-filter,
+  .kpi-grid,
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card.wide {
+    grid-column: auto;
   }
 }
