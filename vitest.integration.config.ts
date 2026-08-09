@@ -1,5 +1,9 @@
 import { fileURLToPath } from "node:url";
+import nextEnv from "@next/env";
 import { defineConfig } from "vitest/config";
+
+const { loadEnvConfig } = nextEnv;
+loadEnvConfig(process.cwd());
 
 export default defineConfig({
   resolve: {
