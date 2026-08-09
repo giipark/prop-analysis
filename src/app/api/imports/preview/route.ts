@@ -1,6 +1,9 @@
 import { Readable } from "node:stream";
 import { requireAdmin } from "@/modules/auth/require-admin";
 import { createImportPreview } from "@/modules/imports/preview-service";
+import { toErrorResponse } from "@/modules/observability/errors";
+
+export const MAX_IMPORT_REQUEST_BYTES = 52 * 1024 * 1024;
 
 function csvInput(file: File) {
   return {
@@ -12,6 +15,17 @@ function csvInput(file: File) {
 export async function POST(request: Request): Promise<Response> {
   try {
     const session = await requireAdmin(request.headers);
+    const contentLength = request.headers.get("content-length");
+    if (contentLength === null) {
+      return Response.json({ code: "CONTENT_LENGTH_REQUIRED", message: "Content-Length is required." }, { status: 411 });
+    }
+    const requestBytes = Number(contentLength);
+    if (!Number.isSafeInteger(requestBytes) || requestBytes < 0) {
+      return Response.json({ code: "INVALID_CONTENT_LENGTH", message: "Content-Length is invalid." }, { status: 400 });
+    }
+    if (requestBytes > MAX_IMPORT_REQUEST_BYTES) {
+      return Response.json({ code: "IMPORT_REQUEST_TOO_LARGE", message: "The import request exceeds 52 MiB." }, { status: 413 });
+    }
     const form = await request.formData();
     const firmCode = form.get("firmCode");
     const performance = form.get("performance");
@@ -29,11 +43,9 @@ export async function POST(request: Request): Promise<Response> {
     });
     return Response.json(preview, { status: preview.accepted ? 200 : 422 });
   } catch (error) {
-    const structured = error && typeof error === "object" ? error as { status?: unknown; code?: unknown } : {};
-    const status = typeof structured.status === "number" ? structured.status : 500;
-    const code = typeof structured.code === "string"
-      ? structured.code
-      : status === 401 ? "UNAUTHORIZED" : "IMPORT_PREVIEW_FAILED";
-    return Response.json({ code, message: status === 500 ? "The import preview could not be created." : "The request was rejected." }, { status });
+    return toErrorResponse(error, {
+      fallbackCode: "IMPORT_PREVIEW_FAILED",
+      fallbackMessage: "The import preview could not be created.",
+    });
   }
 }

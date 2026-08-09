@@ -16,7 +16,9 @@ async function requestWithPair() {
   form.set("firmCode", "APEX");
   form.set("performance", new File([await fixture("performance-small.csv")], "Performance.csv", { type: "text/csv" }));
   form.set("fills", new File([await fixture("fills-small.csv")], "Fills.csv", { type: "text/csv" }));
-  return new Request("http://localhost/api/imports/preview", { method: "POST", body: form });
+  return new Request("http://localhost/api/imports/preview", {
+    method: "POST", body: form, headers: { "content-length": "4096" },
+  });
 }
 
 describe("POST /api/imports/preview", () => {
@@ -45,5 +47,23 @@ describe("POST /api/imports/preview", () => {
       performance: expect.objectContaining({ name: "Performance.csv" }),
       fills: expect.objectContaining({ name: "Fills.csv" }),
     }));
+  });
+
+  it("rejects oversized requests before multipart parsing", async () => {
+    vi.mocked(requireAdmin).mockResolvedValue(adminSession as never);
+    const { POST, MAX_IMPORT_REQUEST_BYTES } = await import("./route");
+    const response = await POST(new Request("http://localhost/api/imports/preview", {
+      method: "POST", headers: { "content-length": String(MAX_IMPORT_REQUEST_BYTES + 1) }, body: "not parsed",
+    }));
+    expect(response.status).toBe(413);
+    expect(createImportPreview).not.toHaveBeenCalled();
+  });
+
+  it("rejects chunked requests without a declared size", async () => {
+    vi.mocked(requireAdmin).mockResolvedValue(adminSession as never);
+    const { POST } = await import("./route");
+    const response = await POST(new Request("http://localhost/api/imports/preview", { method: "POST", body: "chunked" }));
+    expect(response.status).toBe(411);
+    expect(createImportPreview).not.toHaveBeenCalled();
   });
 });

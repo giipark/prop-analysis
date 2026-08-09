@@ -62,7 +62,7 @@ export async function listPerformanceRecords(
   database?: Database,
 ) {
   if (!Number.isInteger(page.limit) || page.limit < 1 || page.limit > 250_001) throw new Error("Invalid page limit.");
-  const records = (await getAnalyticsRecords(filter, database)).map((record): PerformanceRecordDto => ({
+  const records = (await getAnalyticsRecords(filter, database, { search: page.search })).map((record): PerformanceRecordDto => ({
     id: record.id,
     exitDate: formatInTimeZone(record.exitedAt, filter.timeZone, "yyyy-MM-dd"),
     symbol: record.symbol,
@@ -79,11 +79,7 @@ export async function listPerformanceRecords(
     durationMs: record.durationMs,
     firmName: record.firmName,
     accountLabel: record.accountLabel,
-  })).filter((record) => {
-    const search = page.search?.trim().toLocaleLowerCase();
-    return !search || [record.symbol, record.firmName, record.accountLabel]
-      .some((value) => value.toLocaleLowerCase().includes(search));
-  }).sort((a, b) => compare(a, b, sort));
+  })).sort((a, b) => compare(a, b, sort));
 
   let start = 0;
   if (page.cursor) {

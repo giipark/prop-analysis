@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import { getISOWeek, getISOWeekYear } from "date-fns";
 import { formatInTimeZone, toZonedTime } from "date-fns-tz";
-import { and, asc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "@/modules/database/schema";
 import {
@@ -36,9 +36,14 @@ export async function getPortfolioFilterOptions(database?: Database) {
 
 const fixed = (value: Decimal) => value.toFixed(8);
 const nullable = (value: Decimal | null) => value === null ? null : fixed(value);
+export const MAX_ANALYTICS_RECORDS = 250_000;
 
-export async function getAnalyticsRecords(filter: PortfolioFilter, database?: Database): Promise<AnalyticsRecord[]> {
-  const db = database ?? await defaultDatabase();
+export class AnalyticsRecordLimitError extends Error {
+  readonly code = "ANALYTICS_RECORD_LIMIT_EXCEEDED";
+  readonly status = 413;
+}
+
+function analyticsConditions(filter: PortfolioFilter, search?: string | null): SQL[] {
   const conditions: SQL[] = [
     eq(performanceRecords.isActive, true),
     sql`(${performanceRecords.exitAtUtc} at time zone ${filter.timeZone})::date >= ${filter.from}::date`,
@@ -50,6 +55,45 @@ export async function getAnalyticsRecords(filter: PortfolioFilter, database?: Da
   if (filter.directions.length) conditions.push(inArray(performanceRecords.direction, filter.directions));
   if (filter.minQuantity !== null) conditions.push(gte(performanceRecords.quantity, filter.minQuantity));
   if (filter.maxQuantity !== null) conditions.push(lte(performanceRecords.quantity, filter.maxQuantity));
+  const term = search?.trim();
+  if (term) conditions.push(or(
+    ilike(performanceRecords.symbol, `%${term}%`),
+    ilike(propFirms.displayName, `%${term}%`),
+    ilike(sql`coalesce(${propAccounts.alias}, ${propAccounts.sourceLabel})`, `%${term}%`),
+  )!);
+  return conditions;
+}
+
+function outcomeCondition(filter: PortfolioFilter): SQL | undefined {
+  if (!filter.outcomes.length) return undefined;
+  const selectedPnl = filter.pnlMode === "GROSS"
+    ? sql`${performanceRecords.grossPnl}`
+    : sql`(${performanceRecords.grossPnl} - coalesce(sum(${performanceFillLinks.allocatedCommission}), 0))`;
+  return or(...filter.outcomes.map((outcome) => outcome === "WIN"
+    ? sql`${selectedPnl} > 0`
+    : outcome === "LOSS" ? sql`${selectedPnl} < 0` : sql`${selectedPnl} = 0`));
+}
+
+export async function getAnalyticsRecords(
+  filter: PortfolioFilter,
+  database?: Database,
+  options: { search?: string | null } = {},
+): Promise<AnalyticsRecord[]> {
+  const db = database ?? await defaultDatabase();
+  const conditions = analyticsConditions(filter, options.search);
+  const outcome = outcomeCondition(filter);
+  const grouped = db.select({ id: performanceRecords.id }).from(performanceRecords)
+    .innerJoin(propAccounts, eq(propAccounts.id, performanceRecords.propAccountId))
+    .innerJoin(propFirms, eq(propFirms.id, propAccounts.propFirmId))
+    .leftJoin(performanceFillLinks, eq(performanceFillLinks.performanceRecordId, performanceRecords.id))
+    .where(and(...conditions))
+    .groupBy(performanceRecords.id, propAccounts.id, propFirms.id)
+    .having(outcome)
+    .as("bounded_analytics_records");
+  const [total] = await db.select({ value: sql<number>`count(*)::int` }).from(grouped);
+  if (total.value > MAX_ANALYTICS_RECORDS) {
+    throw new AnalyticsRecordLimitError(`Analytics requests are limited to ${MAX_ANALYTICS_RECORDS} records.`);
+  }
 
   const rows = await db.select({
     id: performanceRecords.id,
@@ -76,7 +120,9 @@ export async function getAnalyticsRecords(filter: PortfolioFilter, database?: Da
     .leftJoin(performanceFillLinks, eq(performanceFillLinks.performanceRecordId, performanceRecords.id))
     .where(and(...conditions))
     .groupBy(performanceRecords.id, propAccounts.id, propFirms.id)
-    .orderBy(asc(performanceRecords.exitAtUtc), asc(performanceRecords.buyFillId), asc(performanceRecords.sellFillId));
+    .having(outcome)
+    .orderBy(asc(performanceRecords.exitAtUtc), asc(performanceRecords.buyFillId), asc(performanceRecords.sellFillId))
+    .limit(MAX_ANALYTICS_RECORDS);
 
   const mapped = rows.map((row) => {
     const gross = new Decimal(row.grossPnl);
@@ -104,12 +150,7 @@ export async function getAnalyticsRecords(filter: PortfolioFilter, database?: Da
       accountLabel: row.accountLabel,
     } satisfies AnalyticsRecord;
   });
-  if (filter.outcomes.length === 0) return mapped;
-  return mapped.filter((record) => {
-    const pnl = new Decimal(record.selectedPnl);
-    const outcome = pnl.gt(0) ? "WIN" : pnl.lt(0) ? "LOSS" : "BREAK_EVEN";
-    return filter.outcomes.includes(outcome);
-  });
+  return mapped;
 }
 
 function groupRecords(

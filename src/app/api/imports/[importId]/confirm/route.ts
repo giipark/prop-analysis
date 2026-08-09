@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/modules/auth/require-admin";
 import { confirmImport } from "@/modules/imports/repositories";
+import { toErrorResponse } from "@/modules/observability/errors";
 
 type RouteContext = { params: Promise<{ importId: string }> };
 
@@ -20,9 +21,9 @@ export async function POST(request: Request, context: RouteContext): Promise<Res
     });
     return Response.json(result);
   } catch (error) {
-    const structured = error && typeof error === "object" ? error as { status?: unknown; code?: unknown } : {};
-    const status = typeof structured.status === "number" ? structured.status : 500;
-    const code = typeof structured.code === "string" ? structured.code : status === 401 ? "UNAUTHORIZED" : "IMPORT_CONFIRMATION_FAILED";
-    return Response.json({ code, message: status === 500 ? "The import could not be confirmed." : "The request was rejected." }, { status });
+    return toErrorResponse(error, {
+      fallbackCode: "IMPORT_CONFIRMATION_FAILED",
+      fallbackMessage: "The import could not be confirmed.",
+    });
   }
 }

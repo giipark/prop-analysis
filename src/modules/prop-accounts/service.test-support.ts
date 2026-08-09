@@ -1,12 +1,12 @@
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { eq } from "drizzle-orm";
-import { serverEnv } from "@/modules/database/env";
+import { getDestructiveTestDatabaseUrl } from "@/test/database-safety";
 import * as schema from "@/modules/database/schema";
 import { imports, performanceRecords, propAccounts, propFirms } from "@/modules/database/schema";
 import { seedPropFirms } from "@/modules/database/seed-prop-firms";
 
-const pool = new Pool({ connectionString: serverEnv.DATABASE_TEST_URL, max: 2 });
+const pool = new Pool({ connectionString: getDestructiveTestDatabaseUrl(), max: 2 });
 export const accountTestDb = drizzle(pool, { schema });
 export const accountFixtureId = "30000000-0000-4000-8000-000000000001";
 export const importFixtureId = "30000000-0000-4000-8000-000000000002";

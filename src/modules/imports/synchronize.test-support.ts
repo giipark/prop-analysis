@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { serverEnv } from "@/modules/database/env";
+import { getDestructiveTestDatabaseUrl } from "@/test/database-safety";
 import * as schema from "@/modules/database/schema";
 import { fills, importFiles, imports, performanceRecords, propAccounts, propFirms } from "@/modules/database/schema";
 import { seedPropFirms } from "@/modules/database/seed-prop-firms";
@@ -13,7 +13,7 @@ import { validateImportPair } from "./validate-pair";
 import { csvFixture } from "@/test/factories/tradovate";
 import { LocalPrivateObjectStore } from "./storage/local-store";
 
-const pool = new Pool({ connectionString: serverEnv.DATABASE_TEST_URL, max: 2 });
+const pool = new Pool({ connectionString: getDestructiveTestDatabaseUrl(), max: 2 });
 export const syncTestDb = drizzle(pool, { schema });
 
 export const accountId = "20000000-0000-4000-8000-000000000001";

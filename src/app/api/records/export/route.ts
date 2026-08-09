@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/modules/auth/require-admin";
 import { exportFilteredRecords } from "@/modules/analytics/export-csv";
 import { parsePortfolioFilter } from "@/modules/analytics/filter";
+import { toErrorResponse } from "@/modules/observability/errors";
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -11,7 +12,7 @@ export async function GET(request: Request): Promise<Response> {
       search: url.searchParams.get("search"),
       sort: {
         field: url.searchParams.get("sort") === "pnl" ? "PNL" : "EXIT",
-        direction: url.searchParams.get("direction") === "asc" ? "ASC" : "DESC",
+        direction: url.searchParams.get("sortDirection") === "asc" ? "ASC" : "DESC",
       },
     });
     return new Response(csv, {
@@ -23,9 +24,10 @@ export async function GET(request: Request): Promise<Response> {
       },
     });
   } catch (error) {
-    const structured = error && typeof error === "object" ? error as { status?: unknown; code?: unknown } : {};
-    const status = typeof structured.status === "number" ? structured.status : 500;
-    const code = typeof structured.code === "string" ? structured.code : status === 401 ? "UNAUTHORIZED" : "RECORD_EXPORT_FAILED";
-    return Response.json({ code, message: status === 413 ? "The export exceeds 250,000 rows." : "The export could not be created." }, { status });
+    return toErrorResponse(error, {
+      fallbackCode: "RECORD_EXPORT_FAILED",
+      fallbackMessage: "The export could not be created.",
+      statusMessages: { 413: "The export exceeds 250,000 rows." },
+    });
   }
 }

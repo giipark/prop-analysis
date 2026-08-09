@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import Decimal from "decimal.js";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { serverEnv } from "@/modules/database/env";
+import { getDestructiveTestDatabaseUrl } from "@/test/database-safety";
 import * as schema from "@/modules/database/schema";
 import {
   fills, imports, performanceFillLinks, performanceRecords, propAccounts, propFirms, user,
@@ -9,7 +9,7 @@ import {
 import { seedPropFirms } from "@/modules/database/seed-prop-firms";
 import type { PortfolioFilter } from "./types";
 
-const pool = new Pool({ connectionString: serverEnv.DATABASE_TEST_URL, max: 2 });
+const pool = new Pool({ connectionString: getDestructiveTestDatabaseUrl(), max: 2 });
 export const analyticsTestDb = drizzle(pool, { schema });
 export const analyticsUserId = "analytics-admin";
 export const apexAccountId = "40000000-0000-4000-8000-000000000001";

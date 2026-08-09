@@ -15,6 +15,7 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 12,
   },
+  advanced: { useSecureCookies: process.env.NODE_ENV === "production" },
   plugins: [admin()],
 });
 

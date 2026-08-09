@@ -15,7 +15,7 @@ export default async function RecordsPage({ searchParams }: Readonly<{ searchPar
   const search = typeof source.search === "string" ? source.search : null;
   const sort: RecordSort = {
     field: source.sort === "pnl" ? "PNL" : "EXIT",
-    direction: source.direction === "asc" ? "ASC" : "DESC",
+    direction: source.sortDirection === "asc" ? "ASC" : "DESC",
   };
   const [page, options] = await Promise.all([
     listPerformanceRecords(filter, { cursor, limit: 50, search }, sort),
@@ -24,7 +24,7 @@ export default async function RecordsPage({ searchParams }: Readonly<{ searchPar
   const base = serializePortfolioFilter(filter);
   if (search) base.set("search", search);
   base.set("sort", sort.field === "PNL" ? "pnl" : "exit");
-  base.set("direction", sort.direction.toLowerCase());
+  base.set("sortDirection", sort.direction.toLowerCase());
   const exportParams = new URLSearchParams(base);
   return <div className="dashboard-page">
     <header className="page-header"><div><p className="eyebrow">RECORDS</p><h1>거래 기록</h1><p>활성 Performance {page.total}건</p></div>
@@ -35,7 +35,7 @@ export default async function RecordsPage({ searchParams }: Readonly<{ searchPar
       {[...serializePortfolioFilter(filter)].map(([key, value], index) => <input type="hidden" name={key} value={value} key={`${key}-${index}`} />)}
       <label>검색<input name="search" defaultValue={search ?? ""} placeholder="종목, 프랍펌, 계좌" /></label>
       <label>정렬<select name="sort" defaultValue={sort.field === "PNL" ? "pnl" : "exit"}><option value="exit">청산 시각</option><option value="pnl">PnL</option></select></label>
-      <label>방향<select name="direction" defaultValue={sort.direction.toLowerCase()}><option value="desc">내림차순</option><option value="asc">오름차순</option></select></label>
+      <label>정렬 방향<select name="sortDirection" defaultValue={sort.direction.toLowerCase()}><option value="desc">내림차순</option><option value="asc">오름차순</option></select></label>
       <button type="submit">적용</button>
     </form>
     <section className="panel"><RecordTable rows={page.items} pnlMode={filter.pnlMode} timeZone={filter.timeZone} /><Pagination nextCursor={page.nextCursor} params={base} /></section>

@@ -34,3 +34,9 @@ export async function checkDatabase(): Promise<boolean> {
     return false;
   }
 }
+
+export async function closeDatabase(): Promise<void> {
+  if (databaseGlobals.propAnalysisPool) await databaseGlobals.propAnalysisPool.end();
+  delete databaseGlobals.propAnalysisPool;
+  delete databaseGlobals.propAnalysisDb;
+}

@@ -1,10 +1,10 @@
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { serverEnv } from "@/modules/database/env";
+import { getDestructiveTestDatabaseUrl } from "@/test/database-safety";
 import { fills } from "./fills";
 import * as schema from "./index";
 
-const pool = new Pool({ connectionString: serverEnv.DATABASE_TEST_URL, max: 2 });
+const pool = new Pool({ connectionString: getDestructiveTestDatabaseUrl(), max: 2 });
 
 export const db = drizzle(pool, { schema });
 

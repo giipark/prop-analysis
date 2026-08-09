@@ -17,7 +17,8 @@ export default async function ImportDetailPage({ params }: Readonly<{ params: Pr
       <div><dt>실패 코드</dt><dd>{detail.failureCode ?? "–"}</dd></div>
       <div><dt>상관 ID</dt><dd>{detail.correlationId}</dd></div>
     </dl>
-    <h2>파일</h2><ul>{detail.files.map((file) => <li key={file.kind}>{file.kind}: {file.sourceDisplayName} ({file.byteSize} bytes)</li>)}</ul>
+    <h2>파일</h2><ul>{detail.files.map((file) => <li key={file.kind}>{file.kind}: {file.sourceDisplayName} ({file.byteSize} bytes) {" "}
+      <a href={`/api/imports/${importId}/files/${file.kind}`}>원본 다운로드</a></li>)}</ul>
     <h2>결과 카운트</h2><pre>{JSON.stringify(detail.resultCounts, null, 2)}</pre>
     <h2>데이터 품질</h2><pre>{JSON.stringify(detail.warnings, null, 2)}</pre>
   </div>;

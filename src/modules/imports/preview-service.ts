@@ -6,7 +6,7 @@ import { ImportParseError, type ImportIssue } from "@/modules/tradovate/types";
 import { importFiles, imports, propAccounts, propFirms } from "@/modules/database/schema";
 import { validateImportPair } from "./validate-pair";
 import type { ImportPreview, ValidationResult } from "./preview-types";
-import { LocalPrivateObjectStore } from "./storage/local-store";
+import { createPrivateObjectStore } from "./storage";
 import { PrivateStorageError, type PrivateObjectStore, type StoredPrivateObject } from "./storage/types";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -181,7 +181,7 @@ async function defaultDependencies(): Promise<PreviewDependencies> {
       });
     },
   };
-  return { store: new LocalPrivateObjectStore(serverEnv.PRIVATE_UPLOAD_DIR), repository, now: () => new Date() };
+  return { store: createPrivateObjectStore(serverEnv), repository, now: () => new Date() };
 }
 
 export async function createImportPreview(

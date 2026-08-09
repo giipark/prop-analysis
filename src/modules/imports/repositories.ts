@@ -11,7 +11,7 @@ import { parsePerformanceCsv } from "@/modules/tradovate/parse-performance";
 import { ImportParseError } from "@/modules/tradovate/types";
 import { findExactDuplicateImport } from "./duplicate";
 import { validateConfirmedRange } from "./range";
-import { LocalPrivateObjectStore } from "./storage/local-store";
+import { createPrivateObjectStore } from "./storage";
 import type { PrivateObjectStore } from "./storage/types";
 import { synchronizeValidatedImport, type SyncCounts, type SynchronizeHooks } from "./synchronize";
 import { validateImportPair } from "./validate-pair";
@@ -59,7 +59,7 @@ async function defaultDependencies(): Promise<ConfirmDependencies> {
     import("@/modules/database/client"),
     import("@/modules/database/env"),
   ]);
-  return { db: getDb(), store: new LocalPrivateObjectStore(serverEnv.PRIVATE_UPLOAD_DIR), now: () => new Date() };
+  return { db: getDb(), store: createPrivateObjectStore(serverEnv), now: () => new Date() };
 }
 
 async function markFailed(db: Database, importId: string, code: string) {
