@@ -9,4 +9,5 @@ data/uploads/
 playwright-report/
 test-results/
 test/fixtures/private/
+src/test/fixtures/private/
 npm-debug.log*
