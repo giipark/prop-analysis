@@ -1,5 +1,9 @@
 # Apex Tradovate Read-Only Probe Implementation Plan
 
+Status: Historical
+
+**Canonical documentation:** [Tradovate Read-Only Probe](../components/tradovate-readonly-probe.md)
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a local diagnostic tool that attempts one official Tradovate demo authentication with an Apex simulation ID/PW and, only if successful, reads account, balance, position, order, and fill data without exposing any trading operation.

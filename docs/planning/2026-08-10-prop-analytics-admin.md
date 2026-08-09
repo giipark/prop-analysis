@@ -1,5 +1,7 @@
 # Tradovate Prop Analytics Admin Implementation Plan
 
+**Canonical documentation:** [Admin component](../components/prop-analytics-admin.md), [trading data](../domains/prop-trading-data.md), [synchronization](../domains/import-synchronization.md), [analytics metrics](../domains/analytics-metrics.md), and [testing](../cross-cutting/testing-and-acceptance.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a private, deployment-ready web application that imports paired Tradovate CSV exports, authoritatively synchronizes prop-account history, and presents filterable trading analytics and charts.
@@ -672,7 +674,7 @@ The CLI accepts explicit paths, outputs JSON, calls `assertExpectedReferenceRepo
 Run:
 
 ```powershell
-npm run verify:reference -- --performance "C:\Users\rlgus\Downloads\Performance.csv" --fills "C:\Users\rlgus\Downloads\Fills.csv"
+npm run verify:reference -- --performance "$env:REFERENCE_PERFORMANCE_CSV" --fills "$env:REFERENCE_FILLS_CSV"
 ```
 
 Expected: JSON contains exactly the values in Step 1 and exits 0.
@@ -1039,7 +1041,7 @@ npm run test:e2e
 npm run typecheck
 npm run lint
 npm run build
-npm run verify:reference -- --performance "C:\Users\rlgus\Downloads\Performance.csv" --fills "C:\Users\rlgus\Downloads\Fills.csv"
+npm run verify:reference -- --performance "$env:REFERENCE_PERFORMANCE_CSV" --fills "$env:REFERENCE_FILLS_CSV"
 ```
 
 Expected: every command exits 0; the reference verifier reports 160 Performance rows, 226 Fills, 274 contracts, `$2,674.00` Gross, `$313.80` commission, `$2,360.20` Net, 104 wins, 54 losses, 2 break-even, a `65.00%` win rate, and zero missing/mismatched Fill links.
