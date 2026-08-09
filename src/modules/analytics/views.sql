@@ -1,0 +1,3 @@
+-- Canonical analytics population is expressed by src/modules/analytics/queries.ts so every
+-- request can bind its display timezone and portfolio filter safely. This file is reserved
+-- for future materialized/view definitions if production volume warrants query precomputation.
