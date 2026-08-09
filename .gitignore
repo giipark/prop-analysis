@@ -1,1 +1,12 @@
 .worktrees/
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+data/uploads/
+playwright-report/
+test-results/
+test/fixtures/private/
+npm-debug.log*
